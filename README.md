@@ -59,6 +59,10 @@ HUATNet/
 │   └── cmapss.json               # Window and sensor settings for C-MAPSS
 ├── huatnet_tools/
 │   ├── framework.py             # Temporal and context branch interfaces
+│   ├── temporal.py              # Temporal self-attention with token penalties
+│   ├── posterior.py             # Shared Gaussian posterior and reparameterization
+│   ├── interaction.py           # Posterior-conditioned attention and contextual injection
+│   ├── states.py                # Degradation, context, and uncertainty state organization
 │   ├── losses.py                # Regression, dynamics, KL, and joint loss functions
 │   ├── prepare.py               # C-MAPSS normalization and sliding windows
 │   ├── evaluate.py              # Metrics computed from prediction CSV files
@@ -78,6 +82,15 @@ git clone https://github.com/Peng410/HUATNet.git
 cd HUATNet
 pip install -r requirements.txt
 ```
+
+### Using the framework components
+
+`TemporalTokenAttention` updates temporal features with learned key penalties.
+`SharedPosterior` maps temporal, context evidence, and operating-condition
+summaries to Gaussian parameters. Use `sample_posterior` to draw a latent state
+and pass the same draw to `PosteriorCrossAttention` and `StateOrganization`.
+The interaction returns attention weights and the injected context, which the
+state readout uses alongside the fused temporal sequence.
 
 ### C-MAPSS data preparation
 

@@ -8,10 +8,10 @@
 
 <p align="center">
   <a href="#overview">Overview</a> ·
-  <a href="#framework-overview">Framework</a> ·
-  <a href="#repository-contents">Code</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#visualization">Visualization</a>
+  <a href="#framework-architecture">Framework</a> ·
+  <a href="#representative-highlights">Highlights</a> ·
+  <a href="#repository-structure">Code</a> ·
+  <a href="#quick-start">Quick Start</a>
 </p>
 
 ## Overview
@@ -24,42 +24,62 @@ Operating conditions and observation disturbances can change how aero-engine sen
 
 The study evaluates prediction accuracy, uncertainty characterization, and noise robustness on **C-MAPSS** and **N-CMAPSS**.
 
-## Framework Overview
+## Framework Architecture
 
 <p align="center">
-  <img src="assets/huatnet-overview.png" width="960" alt="Monitoring sequences and operating conditions feed temporal and context encoders, followed by uncertainty-guided interaction, state organization, and probabilistic RUL prediction.">
+  <img src="assets/figure-01-framework.png" width="760" alt="HUATNet architecture from the manuscript, showing joint encoding, posterior-guided interaction, state organization, probabilistic prediction, and the training objective.">
 </p>
 
-<p align="center"><em>High-level workflow for uncertainty-aware aero-engine lifetime prediction.</em></p>
+<p align="center"><em>Figure 1. Overall architecture and training workflow of HUATNet.</em></p>
 
-## Repository Contents
+## Representative Highlights
 
-| Path | Purpose |
-| --- | --- |
-| `huatnet_tools/framework.py` | Temporal and context branch interfaces and probabilistic RUL output |
-| `huatnet_tools/losses.py` | Differentiable asymmetric regression, dynamics residual, Gaussian KL, and joint objective |
-| `huatnet_tools/prepare.py` | C-MAPSS sensor selection, training-fitted normalization, and window preparation |
-| `huatnet_tools/evaluate.py` | RMSE, MAE, NASA Score, interval coverage and width, and uncertainty-error correlation |
-| `huatnet_tools/plot.py` | RUL trajectories, prediction parity, and uncertainty-error visualizations |
-| `configs/cmapss.json` | Window length, RUL cap, selected sensors, and operating-group definition |
+### Probabilistic RUL trajectories
 
-`HUATNetScaffold` accepts two encoders and a prediction function. It routes
-aligned sensor windows and operating settings through the branches and returns
-a RUL estimate and predictive standard deviation in cycles.
+<p align="center">
+  <img src="assets/figure-15-rul-trajectories.png" width="820" alt="True RUL, predicted means, and 95 percent prediction intervals for FD004 and DS06 under clean and 10 dB conditions.">
+</p>
 
-The loss functions accept prediction tensors, derivative and evolution tensors,
-and Gaussian distribution parameters. The joint objective combines asymmetric
-regression, the squared dynamics residual, and a KL term with linear warm-up.
+<p align="center"><em>Figure 15. Probabilistic RUL trajectories on FD004 and DS06 under clean and 10 dB conditions.</em></p>
+
+### Noise robustness
+
+<p align="center">
+  <img src="assets/figure-16-noise-robustness.png" width="820" alt="RMSE across clean, 30 dB, 20 dB, and 10 dB inputs for FD002, FD004, DS02, and DS06.">
+</p>
+
+<p align="center"><em>Figure 16. Noise robustness comparison on FD002, FD004, DS02, and DS06.</em></p>
+
+## Repository Structure
+
+```text
+HUATNet/
+├── assets/                      # Figures 1, 15, and 16 from the manuscript
+├── configs/
+│   └── cmapss.json               # Window and sensor settings for C-MAPSS
+├── huatnet_tools/
+│   ├── framework.py             # Temporal and context branch interfaces
+│   ├── losses.py                # Regression, dynamics, KL, and joint loss functions
+│   ├── prepare.py               # C-MAPSS normalization and sliding windows
+│   ├── evaluate.py              # Metrics computed from prediction CSV files
+│   └── plot.py                  # Trajectory, parity, and uncertainty plots
+├── requirements.txt
+└── LICENSE
+```
 
 ## Quick Start
 
-Use Python 3.10 or later. Run commands from the repository root.
+### Environment setup
+
+Use Python 3.10 or later.
 
 ```bash
+git clone https://github.com/Peng410/HUATNet.git
+cd HUATNet
 pip install -r requirements.txt
 ```
 
-## Data Preparation
+### C-MAPSS data preparation
 
 Place the official C-MAPSS text files in a local directory.
 
@@ -87,7 +107,7 @@ Training windows advance by one observation. Short histories repeat the first ob
 | `cycle` | `(samples,)` | Window endpoints |
 | `valid_mask` | `(samples, 50)` | Observed positions marked as true |
 
-## Prediction Evaluation
+### Prediction evaluation
 
 Provide predictions in a CSV file. The same evaluation interface accepts C-MAPSS and N-CMAPSS predictions expressed in cycles.
 
@@ -104,7 +124,7 @@ python -m huatnet_tools.evaluate --csv results/predictions.csv --output results/
 
 RMSE and MAE are reported in cycles. NASA Score is the sum of asymmetric penalties, using denominators 13 for underestimation and 10 for overestimation. PICP measures interval coverage, while MPIW measures interval width in cycles. Pearson correlation compares predictive standard deviation with absolute RUL error. Constant inputs produce a JSON `null` correlation.
 
-## Visualization
+### Visualization
 
 ```bash
 python -m huatnet_tools.plot --csv results/lifecycle.csv --kind trajectory --engine 135 --output figures/trajectory.pdf

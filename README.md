@@ -1,10 +1,36 @@
-# HUATNet
+<h1 align="center">HUATNet<br>Temporal–Context State Organization for Uncertainty-Aware Aero-Engine RUL Prediction</h1>
 
-Research utilities for **Temporal--Context State Organization for Uncertainty-Aware Aero-Engine RUL Prediction**.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10 or later">
+  <img src="https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C" alt="PyTorch 2.0 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-238636" alt="MIT license"></a>
+</p>
 
-## Research Overview
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#framework-overview">Framework</a> ·
+  <a href="#repository-contents">Code</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#visualization">Visualization</a>
+</p>
 
-HUATNet studies probabilistic remaining useful life (RUL) prediction for aero-engines under varying operating conditions and observation disturbances. The approach combines temporal degradation information with contextual operating responses, using uncertainty-guided information interaction and local evolution regularization to support lifetime estimation. The study evaluates prediction accuracy, uncertainty characterization, and noise robustness on C-MAPSS and N-CMAPSS.
+## Overview
+
+Operating conditions and observation disturbances can change how aero-engine sensor readings reflect degradation. HUATNet combines temporal degradation information with contextual operating responses to estimate remaining useful life (RUL) and characterize predictive uncertainty.
+
+- **Temporal and contextual encoding** extracts degradation features and organizes multiscale local responses into context evidence.
+- **Uncertainty-guided interaction** regulates how contextual evidence contributes to temporal representations, which support degradation, context, and uncertainty state organization.
+- **Probabilistic lifetime estimation** produces an RUL estimate with predictive uncertainty. Local evolution regularization guides lifetime learning.
+
+The study evaluates prediction accuracy, uncertainty characterization, and noise robustness on **C-MAPSS** and **N-CMAPSS**.
+
+## Framework Overview
+
+<p align="center">
+  <img src="assets/huatnet-overview.png" width="960" alt="Monitoring sequences and operating conditions feed temporal and context encoders, followed by uncertainty-guided interaction, state organization, and probabilistic RUL prediction.">
+</p>
+
+<p align="center"><em>High-level workflow for uncertainty-aware aero-engine lifetime prediction.</em></p>
 
 ## Repository Contents
 
@@ -25,7 +51,7 @@ The loss functions accept prediction tensors, derivative and evolution tensors,
 and Gaussian distribution parameters. The joint objective combines asymmetric
 regression, the squared dynamics residual, and a KL term with linear warm-up.
 
-## Installation
+## Quick Start
 
 Use Python 3.10 or later. Run commands from the repository root.
 
